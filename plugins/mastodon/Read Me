@@ -32,8 +32,8 @@ paragraphs, line breaks, links, bold, italic, code, quotes, and lists
 are kept; anything else is shown as plain text. Hashtags and mentions
 link to their mastodon: pages. A boost says who boosted it; a reply
 links to the post it answers. A content warning hides the post behind
-a "Show" link, which opens it on its own page. Pictures and other
-attachments are links (or, with Show pictures on, small pictures that
+a "Show" link, which opens it on its own page. Images and other
+attachments are links (or, with Show pictures on, small images that
 link to the whole one); four are shown at most. A post's text is cut
 at 6K.
 
@@ -70,7 +70,7 @@ Under Mastodon, in Settings, Protocols:
 
   Use HTTPS       through the HTTP proxy (on at first)
   Posts a page    1 to 40 (10 at first)
-  Show pictures   small pictures in posts (off at first: links)
+  Show pictures   small images in posts (off at first: links)
 
 Memory
 
@@ -84,7 +84,7 @@ Notes
   - What you post is sent as Mill sends any form from a Mac Roman
     page, in ISO 8859-1, then made UTF-8: Mac characters that Latin-1
     lacks (curly quotes, dashes) become "?".
-  - Polls, cards, and custom emoji pictures aren't shown; a custom
+  - Polls, cards, and custom emoji images aren't shown; a custom
     emoji is its :name:.
   - A thread page asks the instance three times: what came before, the
     post, and its replies.

@@ -16,12 +16,12 @@ build without it unpacks the pinned release again. test.sh hands build/mill on t
 that runs in a container."""
 import hashlib, os, re, shutil, sys, tarfile, urllib.request
 
-# Mill 2.1.2: the Plug-Ins are built for its interface, and Mill refuses Plug-Ins built for another
-MILL_VERSION = '2.1.2'
+# Mill 3.0.0: the Plug-Ins are built for its interface, and Mill refuses Plug-Ins built for another
+MILL_VERSION = '3.0.0'
 MILL_URL = 'https://github.com/eric-cgn/mill/archive/refs/tags/v%s.tar.gz' % MILL_VERSION
-MILL_SHA256 = '538ace9f32ce621abe4771d3c5191d8e5f2f32914cad599c5c01ae18f1130871'
+MILL_SHA256 = ''      # filled in when Mill 3.0.0 is tagged
 
-# EUP 1.4, as Mill 2.1.2's tools/installer.py pins it (checked below)
+# EUP 1.4, as Mill 3.0.0's tools/installer.py pins it (checked below)
 EUP_VERSION = '1.4'
 EUP_URL = 'https://github.com/eric-cgn/eup/releases/download/v%s/eup-%s.tar.gz' % (EUP_VERSION, EUP_VERSION)
 EUP_SHA256 = '964b6b05ac0a9d2efbb085998a1ba3ce3aff9bcf89ba67836b877d67733e49bc'

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the Millennium Pack for the Mill that tools/deps.py pins (2.1.2):
+# Build the Millennium Pack for the Mill that tools/deps.py pins (3.0.0):
 # - tools/deps.py fetches Mill's source and EUP's source release once into build/, checks them
 #   by SHA-256, and unpacks Mill into build/mill/;
 # - Mill itself (build/mill/build/Mill.bin), once, for the Plug-Ins' icons on the Extras Disk;
@@ -10,7 +10,7 @@
 # Every container is the pinned Retro68 image, and only tools/deps.py uses the network.
 # EXTRAS_PLACEHOLDER=1 ./build.sh adds the test-only placeholder Plug-In (test/placeholder) and
 # marks the disk and installer TEST: never ship that. EXTRAS_DEV=abc1234 ./build.sh names the
-# installer and disk for a dev build (1.0-dev-abc1234).
+# installer and disk for a dev build (2.0-dev-abc1234).
 set -e
 cd "$(dirname "$0")"
 IMAGE=ghcr.io/autc04/retro68@sha256:dd923969100f408943f73c9618b3c7628686aae819583eecb0ddd1837da6943c
