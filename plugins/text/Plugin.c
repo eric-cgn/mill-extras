@@ -101,7 +101,6 @@ MillPlugIn *PlugInNew(const MillHost *host, short resFile, MillInfo *info)
     me->methods.format = text_format;
     me->methods.font = 0;
     me->methods.gzOut = 0;
-    me->methods.stage = 0;
     me->base.methods = &me->methods;
     format(&me->formats[0], "markdown", "Markdown", "CommonMark, with tables (text/markdown)",
            "text/markdown text/x-markdown", "md markdown");

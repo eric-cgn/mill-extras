@@ -757,7 +757,6 @@ MillPlugIn *PlugInNew(const MillHost *host, short resFile, MillInfo *info)
     me->methods.format = 0;
     me->methods.font = 0;
     me->methods.gzOut = 0;
-    me->methods.stage = 0;
     me->base.methods = &me->methods;
     setting(&me->settings[0], "https", "Use HTTPS",
             "Through the HTTP proxy. Off: plain HTTP, for local servers.", millCheckbox, "yes", 0, 0);
