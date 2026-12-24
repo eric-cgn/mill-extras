@@ -10,4 +10,4 @@ for t in plugins/*/tests/run.sh; do
 	sh "$t"
 done
 echo "== plugins/mastodon/tests/e2e.sh"
-docker run --rm --platform linux/amd64 --network none -v "$PWD":/src -w /src "$IMAGE" sh plugins/mastodon/tests/e2e.sh
+docker run --rm --platform linux/amd64 --network none -e MILL_SOURCE="${MILL_SOURCE:+/src/build/mill}" -v "$PWD":/src -w /src "$IMAGE" sh plugins/mastodon/tests/e2e.sh

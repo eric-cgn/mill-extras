@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p build
-python3 ../../tools/deps.py      # Mill 2.1.2's SDK and core code, in ../../build/mill
+python3 ../../tools/deps.py      # Mill 3.0.0's SDK and core code, in ../../build/mill
 tr '\n' '\r' < about.txt > build/About.txt
 cp Placeholder.r build/
 exec docker run --rm --platform linux/amd64 --network none -v "$PWD/../..":/src -w /src/test/placeholder \

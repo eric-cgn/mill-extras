@@ -1,0 +1,25 @@
+EPUB
+
+A Plug-In for Mill. Put it in the "Mill Plug-Ins" folder.
+
+It reads EPUB e-books (OCF zip archives): `.epub` files and `application/epub+zip`.
+Opening a book offers to browse it, like a zip; the listing is the book's contents:
+only the spine's chapters, in reading order, read from the package's OPF
+(container.xml, the manifest and spine, and the TOC from the NCX or the EPUB 3 nav
+document). A chapter opens from inside the archive as an ordinary page, with
+Previous | Contents | Next links at its head and foot (the TOC's labels where
+there are any), so turning the page is a click on either end of any chapter —
+and full screen (Command-K), the space bar and paging keys work as on any page.
+
+The zip is read by Mill's own archive core (stored and deflated members, by parts
+where the source allows). Chapters are served as HTML as they are: Mill's parser
+reads their XHTML. Relative links inside a chapter resolve to other members of
+the same book. A book whose zip can't be read by parts (an HTTP server without
+ranges) is offered to save first, like a zip.
+
+Not included: style sheets, embedded fonts (Web Fonts could load them), DRM'd
+books.
+
+Build: ./build.sh writes build/EPUB.bin, using the pinned Mill source in
+../../build/mill for the SDK, the archive core, and inflate. tests/run.sh runs
+the parser's host tests.
