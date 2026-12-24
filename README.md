@@ -21,14 +21,15 @@ Each has a `Read Me` in its folder.
 ## Which Mill
 
 Mill loads only Plug-Ins built for its own Plug-In interface (`kMillInterface`, in its
-`sdk/Interfaces/MillInterface.h`), and lists the others as "made for another version of Mill".
-So the Pack is built against one Mill release, pinned in `tools/deps.py`: now Mill 2.1.2
-(interface 4). A Mill with a new interface needs a new Pack, built against it.
+`sdk/Interfaces/MillInterface.h`). mill://plugins lists the others as "made for an older Mill:
+replace it", or "needs a newer Mill".
+So the Pack is built against one Mill release, pinned in `tools/deps.py`: now Mill 3.0.0
+(interface 5). A Mill with a new interface needs a new Pack, built against it.
 
 | Release file | What it is |
 |---|---|
 | `Install-Millennium-Pack-VERSION.bin`, `.hqx` | the installer. It puts the Plug-Ins in the Mill Plug-Ins folder of an installed Mill; with no Mill there, it installs nothing. |
-| `MillExtras-VERSION.image` | the Mill Extras Disk, #1E6-DM03-V212 (for Mill 2.1.2): an 800K Disk Copy 4.2 image, the Plug-Ins loose at its top |
+| `MillExtras-VERSION.image` | the Mill Extras Disk, #1E6-DM03-V300 (for Mill 3.0.0): an 800K Disk Copy 4.2 image, the Plug-Ins loose at its top |
 
 The part number follows Mill's scheme (Mill's `tools/disk.py`): DM03 is the Extras Disk, and
 the last part is the version of the Mill it is for. VERSION is the Pack's own, in
@@ -44,12 +45,12 @@ Needs Docker, Python 3, and the network once (for `tools/deps.py`).
 
 `tools/deps.py` fetches what the Pack is built from into `build/` and checks each by SHA-256:
 
-- Mill 2.1.2's source, its GitHub tag archive, unpacked into `build/mill/`. The Plug-Ins use its
+- Mill 3.0.0's source, its GitHub tag archive, unpacked into `build/mill/`. The Plug-Ins use its
   SDK (`sdk/Interfaces`, `sdk/Glue/MillGlue.c`) and some of its core code by path
   (`src/core/http11.c`, `charset.c`, `fmt.c`); the installer and disk use its tools
   (`tools/disk.py`, `kit.py`, `installer.py`) as they are, its installer icon, and Mill itself,
   built once, for the Plug-Ins' icons on the disk.
-- EUP 1.4's source release, the version Mill 2.1.2 pins (it checks that they agree), which makes
+- EUP 1.4's source release, the version Mill 3.0.0 pins (it checks that they agree), which makes
   Install Millennium Pack.
 
 Everything else runs in the pinned Retro68 image
@@ -113,7 +114,7 @@ a pull request from `dev` into `main` is a release.
   build, and the release files, kept as an artifact. A pull request into `main` fails unless it
   comes from `dev`.
 - `.github/workflows/dev.yml`: every push to `dev`: the same, published as the "dev"
-  pre-release (files named `1.0-dev-abc1234`), replaced each time.
+  pre-release (files named `3.0-dev-abc1234`), replaced each time.
 - `.github/workflows/release.yml`: every push to `main`: if `installer/extras.ini` names a
   version with no release yet, the release `vVERSION`, "Millennium Pack VERSION", with the
   three files.

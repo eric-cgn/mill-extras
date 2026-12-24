@@ -7,15 +7,21 @@ release, the version that Mill pins, for Install Millennium Pack.
 Fetches each once into build/ and checks it, then unpacks Mill into build/mill/ (again
 whenever the pin changes), with EUP's tarball in build/mill/build/, where Mill's
 tools/installer.py looks for it. build.sh and the tests run it first, on the host; the builds
-themselves run without a network."""
+themselves run without a network.
+
+MILL_SOURCE=/path/to/mill builds against that Mill source folder instead of the pinned
+release, for a Mill that isn't released yet. Its files are copied into build/mill/ (without
+its build, dist, and .git folders), and the Plug-Ins are made for its interface. The next
+build without it unpacks the pinned release again. test.sh hands build/mill on to the test
+that runs in a container."""
 import hashlib, os, re, shutil, sys, tarfile, urllib.request
 
-# Mill 2.1.2: the Plug-Ins are built for its interface, and Mill refuses Plug-Ins built for another
-MILL_VERSION = '2.1.2'
+# Mill 3.0.0: the Plug-Ins are built for its interface, and Mill refuses Plug-Ins built for another
+MILL_VERSION = '3.0.0'
 MILL_URL = 'https://github.com/eric-cgn/mill/archive/refs/tags/v%s.tar.gz' % MILL_VERSION
-MILL_SHA256 = '538ace9f32ce621abe4771d3c5191d8e5f2f32914cad599c5c01ae18f1130871'
+MILL_SHA256 = '45dc45f557c79b5a905564ecdbc5b47db49f53b948eb449a9814d597f4bf1f61'
 
-# EUP 1.4, as Mill 2.1.2's tools/installer.py pins it (checked below)
+# EUP 1.4, as Mill 3.0.0's tools/installer.py pins it (checked below)
 EUP_VERSION = '1.4'
 EUP_URL = 'https://github.com/eric-cgn/eup/releases/download/v%s/eup-%s.tar.gz' % (EUP_VERSION, EUP_VERSION)
 EUP_SHA256 = '964b6b05ac0a9d2efbb085998a1ba3ce3aff9bcf89ba67836b877d67733e49bc'
@@ -69,10 +75,25 @@ def unpack_mill(tgz):
     open(stamp, 'w').write(MILL_SHA256 + '\n')
 
 
-def check_mill():
+def copy_mill(source):
+    """build/mill/, from a Mill source folder (MILL_SOURCE), when it isn't this one yet"""
+    if not os.path.isfile(os.path.join(source, 'src', 'version.h')):
+        sys.exit('MILL_SOURCE=%s: not a Mill source folder' % source)
+    if os.path.realpath(source) == os.path.realpath(mill):
+        return      # already copied (a test in a container, given build/mill)
+    pin = os.path.join(mill, '.pin')
+    if os.path.exists(pin) and open(pin).read().strip() == 'source %s' % os.path.abspath(source):
+        return      # already copied from this source; keep anything built in build/mill
+    shutil.rmtree(mill, ignore_errors=True)
+    shutil.copytree(source, mill, symlinks=False,
+                    ignore=lambda d, names: [n for n in names if d == source and (n.startswith('build') or n in ('dist', '.git'))])
+    open(os.path.join(mill, '.pin'), 'w').write('source %s\n' % os.path.abspath(source))
+
+
+def check_mill(any_version=False):
     h = open(os.path.join(mill, 'src', 'version.h')).read()
     v = re.search(r'#define MILL_VERSION "([^"]+)"', h).group(1)
-    if v != MILL_VERSION:
+    if v != MILL_VERSION and not any_version:
         sys.exit('build/mill is Mill %s, not %s' % (v, MILL_VERSION))
     inst = open(os.path.join(mill, 'tools', 'installer.py')).read()
     theirs = (re.search(r"EUP_VERSION = '([^']+)'", inst).group(1), re.search(r"EUP_SHA256 = '([^']+)'", inst).group(1))
@@ -82,8 +103,12 @@ def check_mill():
 
 def main():
     os.makedirs(build, exist_ok=True)
-    unpack_mill(fetch(MILL_URL, MILL_SHA256, os.path.join(build, 'mill-%s.tar.gz' % MILL_VERSION)))
-    check_mill()
+    source = os.environ.get('MILL_SOURCE')
+    if source:
+        copy_mill(source)
+    else:
+        unpack_mill(fetch(MILL_URL, MILL_SHA256, os.path.join(build, 'mill-%s.tar.gz' % MILL_VERSION)))
+    check_mill(any_version=bool(source))
     eup = fetch(EUP_URL, EUP_SHA256, os.path.join(build, 'eup-%s.tar.gz' % EUP_VERSION))
     os.makedirs(os.path.join(mill, 'build'), exist_ok=True)
     shutil.copyfile(eup, os.path.join(mill, 'build', os.path.basename(eup)))

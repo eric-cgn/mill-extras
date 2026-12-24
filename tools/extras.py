@@ -186,7 +186,7 @@ def places(names):
 
 
 def part_number():
-    """The Mill Extras Disk's part number, #1E6-DM03-V212 for Mill 2.1.2: Mill's scheme
+    """The Mill Extras Disk's part number, #1E6-DM03-V300 for Mill 3.0.0: Mill's scheme
     (tools/disk.py), which follows the version of the Mill it is for"""
     return disk.part_number(kit.version(), 'DM03')
 
