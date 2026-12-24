@@ -19,7 +19,7 @@ import hashlib, os, re, shutil, sys, tarfile, urllib.request
 # Mill 3.0.0: the Plug-Ins are built for its interface, and Mill refuses Plug-Ins built for another
 MILL_VERSION = '3.0.0'
 MILL_URL = 'https://github.com/eric-cgn/mill/archive/refs/tags/v%s.tar.gz' % MILL_VERSION
-MILL_SHA256 = ''      # filled in when Mill 3.0.0 is tagged
+MILL_SHA256 = '45dc45f557c79b5a905564ecdbc5b47db49f53b948eb449a9814d597f4bf1f61'
 
 # EUP 1.4, as Mill 3.0.0's tools/installer.py pins it (checked below)
 EUP_VERSION = '1.4'
@@ -76,11 +76,14 @@ def unpack_mill(tgz):
 
 
 def copy_mill(source):
-    """build/mill/, from a Mill source folder (MILL_SOURCE), every time"""
+    """build/mill/, from a Mill source folder (MILL_SOURCE), when it isn't this one yet"""
     if not os.path.isfile(os.path.join(source, 'src', 'version.h')):
         sys.exit('MILL_SOURCE=%s: not a Mill source folder' % source)
     if os.path.realpath(source) == os.path.realpath(mill):
         return      # already copied (a test in a container, given build/mill)
+    pin = os.path.join(mill, '.pin')
+    if os.path.exists(pin) and open(pin).read().strip() == 'source %s' % os.path.abspath(source):
+        return      # already copied from this source; keep anything built in build/mill
     shutil.rmtree(mill, ignore_errors=True)
     shutil.copytree(source, mill, symlinks=False,
                     ignore=lambda d, names: [n for n in names if d == source and (n.startswith('build') or n in ('dist', '.git'))])

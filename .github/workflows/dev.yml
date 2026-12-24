@@ -1,6 +1,6 @@
 # Every push to dev: the host tests and a build, published as the "dev" pre-release on
 # GitHub. Each build replaces the last one. Its files are named for the version in
-# installer/extras.ini, "-dev-", and the commit, such as MillExtras-2.0-dev-46a0304.image,
+# installer/extras.ini, "-dev-", and the commit, such as MillExtras-3.0-dev-46a0304.image,
 # and the installer shows the same version.
 name: Dev build
 

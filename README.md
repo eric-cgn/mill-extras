@@ -114,7 +114,7 @@ a pull request from `dev` into `main` is a release.
   build, and the release files, kept as an artifact. A pull request into `main` fails unless it
   comes from `dev`.
 - `.github/workflows/dev.yml`: every push to `dev`: the same, published as the "dev"
-  pre-release (files named `2.0-dev-abc1234`), replaced each time.
+  pre-release (files named `3.0-dev-abc1234`), replaced each time.
 - `.github/workflows/release.yml`: every push to `main`: if `installer/extras.ini` names a
   version with no release yet, the release `vVERSION`, "Millennium Pack VERSION", with the
   three files.
