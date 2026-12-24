@@ -1,0 +1,8 @@
+EPUB 1.0
+
+Reads EPUB e-books in Mill. Opening a book shows its contents page; each chapter
+opens as an ordinary page with Previous, Contents, and Next links that follow
+the book's reading order. Read in full screen (Command-K) with the space bar
+and paging keys; Command-[ and Command-] go back and forward through chapters.
+
+Freeware from OneInAMillion Software.

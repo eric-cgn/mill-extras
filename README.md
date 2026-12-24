@@ -2,7 +2,7 @@
 
 Plug-Ins for [Mill](https://github.com/eric-cgn/mill), a 68000 web browser for classic Macs,
 that are out of period: formats and services from after Christmas Day, 1997, which Mill is set
-on (Markdown, Gemtext, Mastodon, MQTT, and the like). Older formats belong in Mill or its own
+on (Markdown, Gemtext, Mastodon, MQTT, EPUB, and the like). Older formats belong in Mill or its own
 Plug-Ins, not here. Mill doesn't depend on anything here.
 
 The Pack ships as Install Millennium Pack (a download, as MacBinary and BinHex), and as the Mill
@@ -15,6 +15,7 @@ Extras Disk, with its Plug-Ins loose, to drag into Mill Plug-Ins.
 | `text` | Modern Text | Markdown and Gemtext |
 | `mastodon` | Mastodon | Mastodon timelines, accounts, and threads (`mastodon://`), through the HTTP proxy |
 | `mqtt` | MQTT | MQTT topics as pages, and publishing |
+| `epub` | EPUB | EPUB e-books: a contents page, and chapters as pages |
 
 Each has a `Read Me` in its folder.
 
