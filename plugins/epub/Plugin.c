@@ -2,8 +2,9 @@
    book offers to browse it, like a zip; the listing is the book's contents: only
    the spine's chapters are listed, in reading order, with the TOC's labels where
    the listing can show them. A chapter opens from inside the archive as an ordinary
-   page (Mill reads its XHTML), so full screen (Command-K), the paging keys, and
-   Command-[ and Command-] through the chapters all work as on any page.
+   page (Mill reads its XHTML), headed and footed with Previous | Contents | Next
+   links (the TOC's labels where there are any), so full screen (Command-K), the
+   paging keys, and Command-[ and Command-] through the chapters all work too.
    The zip reading is Mill's own archive core (plugins/archive in the Mill source),
    and the OPF/container/NCX parsing is epub.c's, plain C tested on a host.
    Its About page is its 'TEXT' 128. */
@@ -33,6 +34,7 @@ typedef struct {
     EpubBook book;           /* the book, parsed before listing */
     int book_read;
     int listing_only_spine;  /* 1: the listing shows only the spine's chapters */
+    int cur;                 /* the member being served's index in the spine, -1 if none */
     int collecting;          /* a_out appends to cbuf instead of writing the page */
     char *cbuf;
     long csize, clen;
@@ -66,6 +68,61 @@ static int a_entry(void *ref, const ArcEntry *e)
     return x->host->Entry(x->f->ref, &m) != noErr;
 }
 
+
+/* Prev | Contents | Next links around a chapter, as the page's own HTML. */
+static int a_out(void *ref, const unsigned char *p, long n);
+
+static long nav_put(char *d, const char *s) { long n = 0; while (*s) d[n++] = *s++; return n; }
+
+static int nav_link(Run *x, int i, char **p, char *end)
+{
+    char href[EPUB_MAX_PATH * 3 + 300], enc[EPUB_MAX_PATH * 3], label[EPUB_MAX_TEXT * 2];
+    long n = strlen(x->f->url);
+    if (i < 0) {                       /* Contents: the book's listing */
+        if (n + 3 > (long)sizeof href) return -1;
+        memcpy(href, x->f->url, n); memcpy(href + n, "#/", 2); href[n + 2] = 0;
+        if (epub_url_member("", enc, sizeof enc)) return -1;
+        if (strlen(href) + strlen(enc) >= sizeof href) return -1;
+        strcat(href, enc);
+        strcpy(label, "Contents");
+    } else {
+        if (epub_url_member(x->book.spine[i], enc, sizeof enc)) return -1;
+        if (n + 2 + strlen(enc) >= sizeof href) return -1;
+        memcpy(href, x->f->url, n); href[n] = '#'; href[n + 1] = '/'; href[n + 2] = 0;
+        strcat(href, enc);
+        if (x->book.labels[i][0]) { if (epub_html_escape(x->book.labels[i], strlen(x->book.labels[i]), label, sizeof label)) label[0] = 0; }
+        else label[0] = 0;
+    }
+    {
+        char link[EPUB_MAX_PATH * 3 + 300 + EPUB_MAX_TEXT * 2 + 16];
+        long k = 0;
+        const char *pre = i < 0 ? "" : (i == x->cur - 1 || i < x->cur ? "&lt; " : "");
+        const char *post = i < 0 ? "" : (i > x->cur ? " &gt;" : "");
+        const char *nm = label[0] ? label : (i < 0 ? "Contents" : (i < x->cur ? "Prev" : "Next"));
+        k += nav_put(link + k, "<a href=\""); k += nav_put(link + k, href); k += nav_put(link + k, "\">");
+        k += nav_put(link + k, pre); k += nav_put(link + k, nm); k += nav_put(link + k, post);
+        k += nav_put(link + k, "</a>");
+        if (*p + k >= end) return -1;
+        memcpy(*p, link, k); *p += k;
+    }
+    return 0;
+}
+
+static void write_nav(Run *x, int header)
+{
+    char buf[1024], *p = buf, *end = buf + sizeof buf - 1;
+    if (x->cur < 0 || !x->listing_only_spine) return;
+    if (header) { memcpy(p, "<p>", 3); p += 3; }
+    else { memcpy(p, "<hr><p>", 7); p += 7; }
+    if (x->cur > 0) { if (nav_link(x, x->cur - 1, &p, end)) return; memcpy(p, " | ", 3); p += 3; }
+    if (nav_link(x, -1, &p, end)) return;
+    if (x->cur + 1 < x->book.count) { memcpy(p, " | ", 3); p += 3; if (nav_link(x, x->cur + 1, &p, end)) return; }
+    memcpy(p, "</p>", 4); p += 4;
+    if (header) { memcpy(p, "<hr>", 4); p += 4; }
+    *p = 0;
+    a_out(x, (const unsigned char *)buf, p - buf);
+}
+
 static int a_member(void *ref, const ArcEntry *e, const char *rest, int *fork)
 {
     Run *x = ref;
@@ -84,6 +141,11 @@ static int a_member(void *ref, const ArcEntry *e, const char *rest, int *fork)
     m.comment = e->comment;
     m.pos = e->pos;
     if (x->host->Entry(x->f->ref, &m) != noErr) return 1;
+    x->cur = -1;
+    if (x->listing_only_spine)
+        for (int i = 0; i < x->book.count; i++)
+            if (!strcmp(x->book.spine[i], e->name)) { x->cur = i; break; }
+    if (x->cur >= 0) write_nav(x, 1);
     if (x->f->forks) *fork = ARC_BOTH_FORKS;
     return 0;
 }
@@ -186,6 +248,7 @@ static Run *new_run(MillPlugIn *self, MillFormatParams *f)
     x->r.pos = f->pos;
     x->r.has_pos = f->hasPos;
     x->r.fork = ARC_DATA_FORK;
+    x->cur = -1;
     return x;
 }
 
@@ -224,20 +287,18 @@ static OSErr epub_format(MillPlugIn *self, short selector, MillFormatParams *f)
         if (x->done) return millDone;
         if (!x->d && !(x->d = arc_begin(ARC_ZIP, &x->h, &x->r))) return memFullErr;
         r = arc_data(x->d, (const unsigned char *)f->data, f->len);
-        if (r != ARC_MORE) x->done = 1;
+        if (r != ARC_MORE) { x->done = 1; if (x->cur >= 0) write_nav(x, 0); }
         return result(r);
     case millFormatPull: {
-        long n2;
         if (!x) return paramErr;
         x->f = f;               /* ReadAt/Size go through the current call's ref */
-        /* the book itself (a listing): read the OPF now that the source can be
-           read by parts, so the listing can be just the spine's chapters; a book
-           that can't be parsed lists whole */
-        n2 = strlen(f->path);
-        if (!(n2 > 0 && f->path[n2 - 1] != '/'))
-            read_book(x);
+        /* read the OPF now that the source can be read by parts: the listing can
+           be just the spine's chapters, and chapters get their Prev/Next links;
+           a book that can't be parsed lists whole and pages without them */
+        read_book(x);
         r = arc_pull(ARC_ZIP, &x->h, &x->r, &rest);
         x->done = 1;
+        if ((r == ARC_DONE || r == ARC_STOPPED) && x->cur >= 0) write_nav(x, 0);
         return r == ARC_DONE || r == ARC_STOPPED ? noErr : result(r);
     }
     case millFormatEnd:
