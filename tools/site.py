@@ -19,7 +19,7 @@ KINDS = [('Install-Millennium-Pack-%s.hqx', 'Install Millennium Pack, BinHex'),
          ('Install-Millennium-Pack-%s.bin', 'Install Millennium Pack, MacBinary'),
          ('MillExtras-%s.image', 'Mill Extras Disk, disk image')]
 
-# The page's own words. DRAFT: waiting for the user's wording.
+# The page's own words
 INTRO = 'Plug-Ins for Mill that add formats and services from after 1997.'
 FOR_MILL = 'These Plug-Ins are for <A HREF="%s">Mill</A> %s.'
 
